@@ -1,0 +1,289 @@
+@import "tailwindcss";
+
+/* Colours are named by job, not by hue, so both themes share every class. */
+@theme inline {
+  --font-sans: "Mukta", system-ui, sans-serif;
+  --font-display: "Anek Devanagari Variable", "Mukta", sans-serif;
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-line: var(--line);      /* dividers */
+  --color-edge: var(--edge);      /* control borders, 3:1 */
+  --color-ink: var(--ink);
+  --color-ash: var(--ash);
+  --color-gold: var(--gold);      /* fills */
+  --color-on-gold: var(--on-gold);
+  --color-accent: var(--accent);  /* gold as text and lines */
+  --color-tint: var(--tint);
+  --color-leaf: var(--leaf);
+  --color-on-leaf: var(--on-leaf);
+  --color-alert: var(--alert);
+  --color-on-alert: var(--on-alert);
+  --shadow-bar: 0 1px 0 var(--rim), 0 10px 24px -8px var(--shade);
+  --animate-pulse-out: pulse-out 650ms ease-out both;
+  --animate-flame: flame 3.2s ease-in-out infinite;
+}
+
+/* रात्र: the sanctum before dawn. */
+:root {
+  color-scheme: dark;
+  --page: #0c1024;
+  --surface: #20274f;
+  --raised: #2a3263;
+  --line: #364079;
+  --edge: #7680b8;
+  --ink: #f6f1e4;
+  --ash: #b5bbdb;
+  --gold: #f6bd4c;
+  --on-gold: #221500;
+  --accent: #f9ca6b;
+  --tint: #2c2a42;
+  --leaf: #6bd696;
+  --on-leaf: #04220f;
+  --alert: #ff9a8d;
+  --on-alert: #350500;
+  --sky: #2b2a78;
+
+  /* One light, above and slightly left. Every raised or sunken part is drawn from these. */
+  --top: #333d78;         /* lit end of a raised face */
+  --low: #1b2146;         /* shaded end */
+  --side: #182050;        /* the thickness seen below a face */
+  --rim: rgb(206 215 255 / 0.32);
+  --shade: rgb(1 2 10 / 0.8);
+  --groove: #070a19;
+  --plate-low: #0d1129;
+  --petal: #4a4468;
+  --bead-top: #7c86c4;
+  --bead-low: #2a315f;
+  --facet-lit: #8c96d0;
+  --facet-dark: #2f376b;
+}
+:root[data-sky="dawn"] { --sky: #74375f; }
+:root[data-sky="day"] { --sky: #1d4c84; }
+:root[data-sky="dusk"] { --sky: #743521; }
+
+/* दिवस: for reading in sunlight. */
+:root[data-theme="day"] {
+  color-scheme: light;
+  --page: #f0f1f9;
+  --surface: #ffffff;
+  --raised: #e6e8f5;
+  --line: #d5d8ea;
+  --edge: #757ca3;
+  --ink: #171a38;
+  --ash: #50567a;
+  --accent: #8a4700;
+  --tint: #fff0d2;
+  --leaf: #17693a;
+  --on-leaf: #ffffff;
+  --alert: #b3261e;
+  --on-alert: #ffffff;
+  --sky: #cfd3f5;
+
+  --top: #ffffff;
+  --low: #f1f2fb;
+  --side: #c3c8e4;
+  --rim: #ffffff;
+  --shade: rgb(44 50 110 / 0.28);
+  --groove: #d0d4ea;
+  --plate-low: #eef0fb;
+  --petal: #f5ddb0;
+  --bead-top: #f4f5ff;
+  --bead-low: #a3aad0;
+  --facet-lit: #c3c9ea;
+  --facet-dark: #6b74ad;
+}
+:root[data-theme="day"][data-sky="dawn"] { --sky: #f8d3dc; }
+:root[data-theme="day"][data-sky="day"] { --sky: #c4e0fa; }
+:root[data-theme="day"][data-sky="dusk"] { --sky: #ffd9b8; }
+
+@layer base {
+  html { background: var(--page); -webkit-tap-highlight-color: transparent; }
+  /* Devanagari needs room above and below for matras. */
+  body { font-family: var(--font-sans); color: var(--ink); line-height: 1.55; overscroll-behavior-y: none; }
+  button, a, summary { touch-action: manipulation; }
+  button:not(:disabled), summary { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  dialog { margin: auto; }
+  dialog::backdrop { background: rgb(5 7 20 / 0.66); backdrop-filter: blur(5px); }
+  input[type="checkbox"], input[type="radio"] {
+    appearance: none; flex-shrink: 0; border: 2px solid var(--edge); background: var(--page) center / 78% no-repeat;
+    transition: background-color 120ms, border-color 120ms;
+  }
+  input[type="checkbox"] { border-radius: 0.45rem; }
+  input[type="radio"] { border-radius: 50%; }
+  input[role="switch"] {
+    width: 3.5rem; height: 2rem; border-radius: 1rem;
+    background: radial-gradient(circle closest-side, #fff 45%, #cfd4ec 88%, transparent 94%) 3px center / 1.6rem 1.6rem no-repeat var(--groove);
+    transition: background-position 220ms var(--spring), background-color 160ms;
+  }
+  input[type="checkbox"]:checked, input[type="radio"]:checked { background-color: var(--gold); border-color: var(--gold); }
+  input[type="checkbox"]:not([role]):checked { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23221500' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8.5l3.4 3.4L13 4.8'/%3E%3C/svg%3E"); }
+  input[role="switch"]:checked { background-position: calc(100% - 4px) center; background-color: var(--gold); }
+  input[type="radio"]:checked { background-color: var(--page); background-image: radial-gradient(circle, var(--gold) 58%, transparent 62%); }
+}
+
+@utility field {
+  @apply block w-full min-h-12 rounded-xl border border-edge bg-page px-3.5 py-2.5 text-base text-ink transition-colors shadow-[inset_0_3px_7px_-2px_var(--shade)] placeholder:text-ash focus:border-accent focus:outline-none focus:ring-2 focus:ring-gold/35;
+}
+/* Keys have a real edge, and travel down onto it when pressed. */
+@utility btn {
+  --under: color-mix(in oklab, var(--key) 55%, black);
+  @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-base font-semibold disabled:opacity-60;
+  background: linear-gradient(color-mix(in oklab, var(--key) 86%, white), var(--key) 60%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45), 0 4px 0 var(--under), 0 12px 18px -6px var(--shade);
+  transition: translate 180ms var(--spring), box-shadow 180ms var(--spring);
+  &:active:not(:disabled) {
+    translate: 0 3px;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25), 0 1px 0 var(--under), 0 3px 6px -2px var(--shade);
+    transition-duration: 50ms;
+  }
+}
+@utility btn-primary { --key: var(--gold); @apply btn text-on-gold; }
+@utility btn-plain { --key: var(--raised); @apply btn border border-edge text-ink; }
+@utility btn-alert { --key: var(--alert); @apply btn text-on-alert; }
+@utility btn-whatsapp { --key: var(--leaf); @apply btn text-on-leaf; }
+
+@utility slab {
+  border: 1px solid var(--line);
+  background: linear-gradient(170deg, var(--top), var(--surface) 45%, var(--low));
+  box-shadow: inset 0 1px 0 var(--rim), 0 var(--lift, 5px) 0 var(--side), 0 calc(var(--lift, 5px) + 3px) 6px var(--shade), 0 26px 34px -16px var(--shade);
+}
+@utility card { @apply slab rounded-2xl; }
+@utility well {
+  background: var(--groove);
+  box-shadow: inset 0 2px 6px var(--shade), inset 0 -1px 0 var(--rim);
+}
+@utility knob {
+  background: linear-gradient(165deg, var(--top), var(--low));
+  box-shadow: inset 0 1px 0 var(--rim), 0 3px 8px -1px var(--shade);
+}
+@utility brass { background: linear-gradient(160deg, #ffe4a3, #f6bd4c 45%, #d8931f); }
+@utility title { @apply font-display font-semibold text-accent; font-stretch: 112%; }
+
+@layer components {
+  :root { --spring: cubic-bezier(0.3, 1.7, 0.5, 1); }
+
+  /* Leans towards the finger and sinks a little; springs back on release. */
+  .press { transition: transform 320ms var(--spring), box-shadow 200ms; }
+  .press:active {
+    --lift: 1px;
+    transform: perspective(500px) rotateX(calc(var(--py, 0) * -7deg)) rotateY(calc(var(--px, 0) * 7deg)) scale(0.955);
+    transition-duration: 70ms;
+  }
+
+  .dock {
+    view-transition-name: dock;
+    border: 1px solid var(--line);
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    backdrop-filter: blur(16px);
+    box-shadow: inset 0 1px 0 var(--rim), 0 4px 10px var(--shade), 0 20px 36px -8px var(--shade);
+  }
+  .orb {
+    color: var(--on-gold);
+    background: radial-gradient(circle at 35% 26%, #fff0c8, #f6bd4c 46%, #b86f12);
+    box-shadow: 0 0 0 5px var(--groove), 0 0 0 6px var(--rim), 0 9px 18px -1px var(--shade), 0 6px 28px rgb(246 189 76 / 0.4), inset 0 -3px 5px rgb(90 45 0 / 0.4);
+  }
+  /* A round stone the icon stands on, seen from slightly above. */
+  .plinth { position: relative; display: grid; place-items: end center; width: 4.25rem; height: 4.25rem; padding-bottom: 0.6rem; }
+  .plinth::before {
+    content: ""; position: absolute; inset: auto 0 5px; height: 30%; border-radius: 50%;
+    background: radial-gradient(ellipse at 50% 30%, color-mix(in oklab, var(--gold) 42%, var(--raised)), color-mix(in oklab, var(--raised) 86%, white) 74%);
+    box-shadow: inset 0 1px 0 var(--rim), 0 5px 0 var(--side), 0 10px 12px -1px var(--shade);
+  }
+  .plinth > * { position: relative; filter: drop-shadow(0 4px 3px rgb(0 0 0 / 0.45)); }
+  .leaf-edge { box-shadow: inset 0 1px 0 var(--rim), 3px 0 8px -2px var(--shade); }
+  .gloss { background-image: linear-gradient(rgb(255 255 255 / 0.4), transparent 55%, rgb(0 0 0 / 0.15)); }
+
+  /* The instruments */
+  .scene { perspective: 800px; }
+  .solid {
+    transform-style: preserve-3d;
+    transform: rotateX(calc(var(--ty, 0) * -13deg)) rotateY(calc(var(--tx, 0) * 15deg));
+    animation: settle 1100ms cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
+  }
+  .bezel {
+    border-radius: 50%;
+    background: conic-gradient(from -45deg, #ffe6a8, #c98a22 14%, #7d4d0d 30%, #d89b34 44%, #6d420b 55%, #a86b16 68%, #f3c868 84%, #ffe6a8);
+    box-shadow: inset 0 0 0 1.5px rgb(255 240 200 / 0.55), 0 3px 3px rgb(0 0 0 / 0.25), 0 22px 34px -6px var(--shade), 0 0 60px -8px rgb(246 189 76 / 0.35);
+  }
+  .plate {
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 35%, var(--raised), var(--plate-low) 72%);
+    box-shadow: inset 0 9px 18px var(--shade), inset 0 0 0 2px rgb(80 48 6 / 0.75);
+  }
+  .dome {
+    border-radius: 50%;
+    background: radial-gradient(circle at 42% 18%, var(--top), var(--surface) 48%, var(--low));
+    box-shadow: inset 0 1.5px 1px var(--rim), inset 0 -10px 18px -8px var(--shade), 0 0 0 1.5px color-mix(in srgb, var(--accent) 65%, transparent), 0 12px 22px -2px var(--shade);
+  }
+  .sink { transform: translateZ(26px); transition: transform 260ms var(--spring); }
+  .group:active .sink { transform: translateZ(2px) scale(0.965); transition-duration: 50ms; }
+  .mala { transition: transform 260ms cubic-bezier(0.25, 1.4, 0.5, 1); }
+  .seconds { transition: transform 1s linear; }
+  .count { animation: count 220ms var(--spring); }
+  .glass {
+    pointer-events: none; border-radius: 50%;
+    background: radial-gradient(ellipse 70% 42% at 42% 12%, rgb(255 255 255 / 0.2), transparent 70%);
+  }
+  .cast { filter: drop-shadow(0 2px 2px var(--shade)); }
+  .lit { filter: drop-shadow(0 0 5px var(--gold)); }
+
+  /* The sky */
+  .sky { background: radial-gradient(130% 30rem at 50% -6rem, var(--sky), transparent) no-repeat var(--page); }
+  .star-field { position: absolute; inset: -24px; width: calc(100% + 48px); height: calc(100% + 48px); fill: #dfe4ff; }
+  .star-far { opacity: 0.4; transform: translate3d(calc(var(--tx, 0) * -6px), calc(var(--ty, 0) * -6px), 0); }
+  .star-near { opacity: 0.75; transform: translate3d(calc(var(--tx, 0) * -18px), calc(var(--ty, 0) * -18px), 0); }
+  [data-theme="day"] .star-field { display: none; }
+  .horizon {
+    position: absolute; left: 50%; bottom: -19rem; width: 38rem; height: 38rem; max-width: none; margin-left: -19rem; opacity: 0.07;
+    transform: translate3d(calc(var(--tx, 0) * -10px), calc(var(--ty, 0) * -10px), 0);
+  }
+
+  /* Scrolling: the dial sinks away, and cards come up to meet the reader. */
+  @supports (animation-timeline: view()) {
+    [data-motion="full"] .recede { animation: recede linear both; animation-timeline: scroll(); animation-range: 0 24rem; }
+    [data-motion="full"] .emerge { animation: emerge linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
+  }
+  .sheet[open] { animation: sheet 340ms cubic-bezier(0.25, 1.25, 0.4, 1); }
+}
+
+/* Moving between screens: in towards the next one, out again on the way back. */
+::view-transition-old(root) { animation: leave-in 220ms ease-in both; }
+::view-transition-new(root) { animation: come-in 340ms cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+[data-nav="back"]::view-transition-old(root) { animation-name: leave-out; }
+[data-nav="back"]::view-transition-new(root) { animation-name: come-out; }
+::view-transition-group(dock) { animation-duration: 200ms; }
+
+@keyframes leave-in { to { opacity: 0; transform: scale(1.12); } }
+@keyframes come-in { from { opacity: 0; transform: scale(0.9); } }
+@keyframes leave-out { to { opacity: 0; transform: scale(0.9); } }
+@keyframes come-out { from { opacity: 0; transform: scale(1.1); } }
+@keyframes settle { from { transform: rotateX(38deg) rotateY(-16deg) scale(0.86); } }
+@keyframes recede { to { transform: translateY(9rem) scale(0.8); opacity: 0.25; } }
+@keyframes emerge { from { scale: 0.88; translate: 0 2rem; } }
+@keyframes sheet { from { opacity: 0; transform: translateY(3rem) scale(0.9); } }
+@keyframes count { from { transform: scale(0.8); } }
+@keyframes pulse-out { from { opacity: 0.7; transform: scale(0.86); } to { opacity: 0; transform: scale(1.08); } }
+@keyframes flame { 50% { opacity: 0.72; } }
+
+.Toastify__toast-container {
+  --toastify-color-light: var(--raised);
+  --toastify-text-color-light: var(--ink);
+  --toastify-font-family: var(--font-sans);
+  --toastify-color-success: var(--leaf);
+  --toastify-color-error: var(--alert);
+  --toastify-color-warning: var(--accent);
+  --toastify-color-info: var(--accent);
+  --toastify-toast-bd-radius: 1rem;
+  top: calc(0.75rem + env(safe-area-inset-top));
+}
+.Toastify__toast { box-shadow: inset 0 1px 0 var(--rim), 0 16px 30px -8px var(--shade); }
+.Toastify__close-button { color: var(--ink); opacity: 0.8; }
+
+/* Set in theme.js from the phone's reduce-motion setting, or the switch in माझे खाते. */
+[data-motion="calm"] {
+  /* Toasts use this bar's animation as their timer, so it must keep its real length. */
+  *:not(.Toastify__progress-bar) { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+  &::view-transition-group(*), &::view-transition-old(*), &::view-transition-new(*) { animation: none !important; }
+}
