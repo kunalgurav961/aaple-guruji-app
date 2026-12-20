@@ -1,0 +1,15 @@
+[Unit]
+Description=Aaple Guruji app API
+After=network.target mongod.service
+
+[Service]
+User=kunal961
+WorkingDirectory=/var/www/aaple-guruji-app/backend
+ExecStart=/usr/bin/node dist/server.js
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

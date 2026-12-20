@@ -10,6 +10,8 @@ export interface EnvConfig {
   readonly NODE_ENV: NodeEnv;
   readonly IS_PRODUCTION: boolean;
   readonly PORT: number;
+  /** Address to listen on. Use 127.0.0.1 behind nginx, so nobody can bypass it. */
+  readonly HOST: string;
   readonly MONGO_URI: string;
   readonly ACCESS_TOKEN_SECRET: string;
   readonly REFRESH_TOKEN_SECRET: string;
@@ -90,6 +92,7 @@ export const env: EnvConfig = Object.freeze({
   NODE_ENV,
   IS_PRODUCTION: NODE_ENV === "production",
   PORT: parsePort(),
+  HOST: process.env.HOST?.trim() || "::",
   MONGO_URI: requireEnv("MONGO_URI"),
   ACCESS_TOKEN_SECRET,
   REFRESH_TOKEN_SECRET,
