@@ -43,7 +43,9 @@ export function refreshSession() {
   return refreshing;
 }
 
-api.interceptors.request.use((config) => {
+api.interceptors.request.use(async (config) => {
+  // While the app is starting, wait for the session instead of collecting a needless 401.
+  if (!accessToken && refreshing && !config.url.startsWith("/auth/")) await refreshing.catch(() => {});
   if (accessToken) config.headers.Authorization = `Bearer ${accessToken}`;
   return config;
 });

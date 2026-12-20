@@ -13,7 +13,7 @@ if (import.meta.env.PROD && API_URL.startsWith("http://") && !isLocal) {
 export const env = Object.freeze({
   API_URL,
   APP_NAME: import.meta.env.VITE_APP_NAME || "आपले गुरुजी",
-  WHATSAPP_NUMBER: (import.meta.env.VITE_WHATSAPP_NUMBER || "").replace(/\D/g, ""),
+  WHATSAPP_NUMBER: (import.meta.env.VITE_WHATSAPP_NUMBER || "919112212165").replace(/\D/g, ""),
   SAMPLE_KUNDALI_URL: import.meta.env.VITE_SAMPLE_KUNDALI_URL || "",
   IS_DEV: import.meta.env.DEV,
   IS_PROD: import.meta.env.PROD,

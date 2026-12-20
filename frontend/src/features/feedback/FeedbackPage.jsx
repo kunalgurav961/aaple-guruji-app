@@ -1,6 +1,8 @@
 import { useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
+import { useSelector } from "react-redux";
+import { selectUser } from "../auth/state/authSlice.js";
 import { api } from "../../config/api.js";
 import Field from "../../shared/ui/components/Field.jsx";
 import Screen from "../../shared/ui/components/Screen.jsx";
@@ -8,7 +10,8 @@ import { getErrorMessage } from "../../shared/utils/errors.js";
 import { mobileRules, requiredText } from "../../shared/utils/validation.js";
 
 const FeedbackPage = () => {
-  const { register, handleSubmit, reset, formState: { errors } } = useForm();
+  const user = useSelector(selectUser);
+  const { register, handleSubmit, reset, formState: { errors } } = useForm({ defaultValues: { name: user.name, mobile: user.mobile, message: "" } });
   const { mutate, isPending } = useMutation({
     mutationFn: (values) => api.post("/feedback", values),
     onSuccess: () => {

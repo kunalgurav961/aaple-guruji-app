@@ -7,3 +7,8 @@ dist/
 .data/
 *.log
 .claude/settings.local.json
+backend/uploads/
+/*.pdf
+Updates.md
+Plan.md
+screenshots/

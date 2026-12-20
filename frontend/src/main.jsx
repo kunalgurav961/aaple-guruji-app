@@ -13,9 +13,10 @@ import { store } from "./app/store.js";
 import { queryClient } from "./config/queryClient.js";
 import { setUnauthorizedHandler } from "./config/api.js";
 import { env } from "./config/env.js";
-import { hydrateUser, sessionExpired } from "./features/auth/state/authSlice.js";
+import { forgetSavedUser, hydrateUser, sessionExpired } from "./features/auth/state/authSlice.js";
 import { startIcons } from "./features/icons/iconsApi.js";
 import { stopSync } from "./features/sync/syncService.js";
+import "./features/install/install.js"; // must listen before the browser offers the install
 import { logger } from "./shared/utils/logger.js";
 import { startDepth } from "./shared/depth.js";
 import { startTheme } from "./shared/theme.js";
@@ -24,6 +25,7 @@ import AppRoutes from "./routes/AppRoutes.jsx";
 // Session ended on the server. The records stay on the device.
 setUnauthorizedHandler(() => {
   stopSync();
+  forgetSavedUser();
   store.dispatch(sessionExpired());
 });
 

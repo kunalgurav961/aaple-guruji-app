@@ -1,17 +1,17 @@
 import { Router } from "express";
-import { login, logout, me, refresh, register } from "../controller/auth.controller.js";
+import { finishGoogleLogin, logout, putProfile, refresh, startGoogleLogin } from "../controller/auth.controller.js";
 import { authenticate } from "../middleware/auth.middleware.js";
 import { limitTo } from "../middleware/rateLimit.middleware.js";
 import { validate } from "../middleware/validate.middleware.js";
-import { loginValidator, registerValidator } from "../validators/auth.validator.js";
+import { profileValidator } from "../validators/auth.validator.js";
 
 /** Auth routes, mounted at /api/v1/auth. */
 const authRouter: Router = Router();
 
-authRouter.post("/register", limitTo(20), registerValidator, validate, register);
-authRouter.post("/login", limitTo(20), loginValidator, validate, login);
+authRouter.get("/google", limitTo(60), startGoogleLogin);
+authRouter.get("/google/callback", limitTo(60), finishGoogleLogin);
 authRouter.post("/refresh", refresh);
 authRouter.post("/logout", logout);
-authRouter.get("/me", authenticate, me);
+authRouter.put("/profile", authenticate, profileValidator, validate, putProfile);
 
 export default authRouter;

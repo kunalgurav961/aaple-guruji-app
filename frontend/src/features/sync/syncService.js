@@ -1,6 +1,6 @@
 import { api } from "../../config/api.js";
 import {
-  applyServerRecords, enterAccountSpace, getDirtyRecords, getOwner, subscribe,
+  applyServerRecords, getDirtyRecords, getOwner, subscribe,
 } from "../../shared/data/localStore.js";
 import { logger } from "../../shared/utils/logger.js";
 
@@ -45,9 +45,9 @@ document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible") syncQuietly();
 });
 
+/** Call after the device has switched to this account's records. */
 export function startSync(userId) {
   activeUserId = userId;
-  enterAccountSpace(userId);
   syncQuietly();
 }
 

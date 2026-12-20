@@ -7,6 +7,10 @@ export function whatsappUrl(text, number = "") {
 
 export const requestUrl = (text) => whatsappUrl(text, env.WHATSAPP_NUMBER);
 
+/** Lines that tell who is asking, from the account. */
+export const senderLines = (user) =>
+  [["नाव", user.name], ["मोबाईल", user.mobile]].filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`);
+
 export function openWhatsapp(url) {
   window.open(url, "_blank", "noopener,noreferrer");
 }

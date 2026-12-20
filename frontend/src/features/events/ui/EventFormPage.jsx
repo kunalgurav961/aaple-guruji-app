@@ -11,8 +11,10 @@ import { saveEvent } from "../eventActions.js";
 
 const emptyEvent = () => ({
   title: "", startDate: toDateInput(new Date()), endDate: "", time: "", yajman: "",
-  dakshina: "", pending: false, notes: "", reminder: "dayBefore", customReminder: "",
+  dakshina: "", helpersPaid: "", pending: false, notes: "", reminder: "dayBefore", customReminder: "",
 });
+
+const amount = { min: { value: 0, message: "योग्य रक्कम टाका" }, max: { value: 99999999, message: "योग्य रक्कम टाका" } };
 
 /** Says when it will ring, so a time that has already passed is noticed before saving. */
 const RingsAt = ({ control }) => {
@@ -35,6 +37,7 @@ const EventForm = ({ id, initial }) => {
       ...values,
       endDate: values.endDate || values.startDate,
       dakshina: Number(values.dakshina) || 0,
+      helpersPaid: Number(values.helpersPaid) || 0,
       customReminder: values.reminder === "custom" ? values.customReminder : "",
     };
     if (saveEvent(id, event)) navigate("/register", { replace: true, viewTransition: true });
@@ -47,7 +50,7 @@ const EventForm = ({ id, initial }) => {
           <Field label="पूजा / कार्यक्रमाचे नाव" error={errors.title}>
             {(p) => <input {...p} placeholder="उदा. सत्यनारायण पूजा" {...register("title", requiredText("कार्यक्रमाचे नाव टाका"))} />}
           </Field>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid gap-3 min-[350px]:grid-cols-2">
             <Field label="सुरुवातीची तारीख" error={errors.startDate}>
               {(p) => <input {...p} type="date" {...register("startDate", { required: "तारीख निवडा" })} />}
             </Field>
@@ -67,14 +70,15 @@ const EventForm = ({ id, initial }) => {
 
         <div className="card space-y-3 p-4">
           <Field label="दक्षिणा (₹)" error={errors.dakshina}>
-            {(p) => <input {...p} type="number" inputMode="numeric" min="0" placeholder="0" {...register("dakshina", {
-              min: { value: 0, message: "योग्य रक्कम टाका" }, max: { value: 99999999, message: "योग्य रक्कम टाका" },
-            })} />}
+            {(p) => <input {...p} type="number" inputMode="numeric" min="0" placeholder="0" {...register("dakshina", amount)} />}
           </Field>
           <label className="flex min-h-12 items-center gap-3 font-semibold">
             <input type="checkbox" className="size-6" {...register("pending")} />
             दक्षिणा बाकी आहे
           </label>
+          <Field label="सोबतच्या गुरुजींना दिले (₹)" error={errors.helpersPaid} hint="सोबत आलेल्या सर्वांना मिळून">
+            {(p) => <input {...p} type="number" inputMode="numeric" min="0" placeholder="0" {...register("helpersPaid", amount)} />}
+          </Field>
         </div>
 
         <div className="card p-4">

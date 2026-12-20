@@ -1,85 +1,59 @@
-import { createHash, timingSafeEqual } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import jwt from "jsonwebtoken";
 import { env } from "../config/env.js";
-import type { TokenPair, TokenPayload } from "../types/user.js";
+import type { RefreshPayload, TokenPayload } from "../types/user.js";
 
 const ALGORITHM = "HS256";
-export const ACCESS_TOKEN_EXPIRES_IN = "15m";
-export const REFRESH_TOKEN_EXPIRES_IN = "7d";
-export const REFRESH_TOKEN_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+const DAY_SECONDS = 24 * 60 * 60;
+export const ACCESS_TOKEN_SECONDS = 15 * 60;
+/** People who open the app at least once in this time stay logged in. */
+export const REFRESH_TOKEN_SECONDS = 180 * DAY_SECONDS;
 
 /**
  * Signs a 15-minute access token.
- * @param payload - `{ id, email }` claims.
+ * @param payload - `{ id }` claim.
  * @returns Signed JWT.
  */
-export function signAccessToken(payload: TokenPayload): string {
-  return jwt.sign({ id: payload.id, email: payload.email }, env.ACCESS_TOKEN_SECRET, {
+export function signAccessToken({ id }: TokenPayload): string {
+  return jwt.sign({ id }, env.ACCESS_TOKEN_SECRET, { algorithm: ALGORITHM, expiresIn: ACCESS_TOKEN_SECONDS });
+}
+
+/**
+ * Signs a refresh token with a separate secret. `jwtid` makes every token different,
+ * even two made in the same second.
+ * @param payload - `{ id, sid }` claims.
+ * @returns Signed JWT.
+ */
+export function signRefreshToken({ id, sid }: RefreshPayload): string {
+  return jwt.sign({ id, sid }, env.REFRESH_TOKEN_SECRET, {
     algorithm: ALGORITHM,
-    expiresIn: ACCESS_TOKEN_EXPIRES_IN,
+    expiresIn: REFRESH_TOKEN_SECONDS,
+    jwtid: randomUUID(),
   });
 }
 
 /**
- * Signs a 7-day refresh token with a separate secret.
- * @param payload - `{ id, email }` claims.
- * @returns Signed JWT.
- */
-export function signRefreshToken(payload: TokenPayload): string {
-  return jwt.sign({ id: payload.id, email: payload.email }, env.REFRESH_TOKEN_SECRET, {
-    algorithm: ALGORITHM,
-    expiresIn: REFRESH_TOKEN_EXPIRES_IN,
-  });
-}
-
-/**
- * Issues a fresh access + refresh token pair.
- * @param payload - `{ id, email }` claims.
- * @returns The token pair.
- */
-export function generateTokenPair(payload: TokenPayload): TokenPair {
-  return { accessToken: signAccessToken(payload), refreshToken: signRefreshToken(payload) };
-}
-
-/**
- * Verifies a token and checks the payload shape.
+ * Verifies a token and checks that the claims are strings.
  * @param token - JWT string.
  * @param secret - Secret used to sign it.
- * @returns The `{ id, email }` payload.
- * @throws {jwt.TokenExpiredError} When the token has expired.
- * @throws {jwt.JsonWebTokenError} When the token is invalid or malformed.
+ * @param claims - Claims that must be present.
+ * @returns The claims.
+ * @throws {jwt.JsonWebTokenError | jwt.TokenExpiredError} When invalid, malformed or expired.
  */
-function verifyToken(token: string, secret: string): TokenPayload {
+function verifyToken<K extends string>(token: string, secret: string, claims: readonly K[]): Record<K, string> {
   const decoded = jwt.verify(token, secret, { algorithms: [ALGORITHM] });
-  if (
-    typeof decoded !== "object" ||
-    typeof decoded.id !== "string" ||
-    typeof decoded.email !== "string"
-  ) {
+  if (typeof decoded !== "object" || claims.some((c) => typeof decoded[c] !== "string")) {
     throw new jwt.JsonWebTokenError("Invalid token payload");
   }
-  return { id: decoded.id, email: decoded.email };
+  return Object.fromEntries(claims.map((c) => [c, decoded[c]])) as Record<K, string>;
 }
 
-/**
- * Verifies an access token.
- * @param token - Bearer token.
- * @returns The token payload.
- * @throws {jwt.JsonWebTokenError | jwt.TokenExpiredError} When invalid or expired.
- */
-export function verifyAccessToken(token: string): TokenPayload {
-  return verifyToken(token, env.ACCESS_TOKEN_SECRET);
-}
+/** Verifies an access token. */
+export const verifyAccessToken = (token: string): TokenPayload => verifyToken(token, env.ACCESS_TOKEN_SECRET, ["id"]);
 
-/**
- * Verifies a refresh token.
- * @param token - Refresh token from the cookie.
- * @returns The token payload.
- * @throws {jwt.JsonWebTokenError | jwt.TokenExpiredError} When invalid or expired.
- */
-export function verifyRefreshToken(token: string): TokenPayload {
-  return verifyToken(token, env.REFRESH_TOKEN_SECRET);
-}
+/** Verifies a refresh token. */
+export const verifyRefreshToken = (token: string): RefreshPayload =>
+  verifyToken(token, env.REFRESH_TOKEN_SECRET, ["id", "sid"]);
 
 /**
  * Hashes a refresh token for storage, so a database leak doesn't expose usable tokens.
@@ -88,16 +62,4 @@ export function verifyRefreshToken(token: string): TokenPayload {
  */
 export function hashToken(token: string): string {
   return createHash("sha256").update(token).digest("hex");
-}
-
-/**
- * Constant-time check that a raw token matches a stored hash.
- * @param token - Raw refresh token from the cookie.
- * @param storedHash - Hash persisted on the user.
- * @returns True on an exact match.
- */
-export function tokenMatchesHash(token: string, storedHash: string): boolean {
-  const a = Buffer.from(hashToken(token), "hex");
-  const b = Buffer.from(storedHash, "hex");
-  return a.length === b.length && timingSafeEqual(a, b);
 }

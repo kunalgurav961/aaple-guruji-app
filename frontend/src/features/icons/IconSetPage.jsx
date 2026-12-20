@@ -1,7 +1,5 @@
 import { useEffect, useState } from "react";
-import { useSelector } from "react-redux";
 import { toast } from "react-toastify";
-import { selectAuth } from "../auth/state/authSlice.js";
 import { saveIconSetApi } from "./iconsApi.js";
 import { IconPicture } from "../../shared/ui/icons/AppIcon.jsx";
 import { ICON_SETS, useIconSet } from "../../shared/ui/icons/iconSet.js";
@@ -58,14 +56,7 @@ const Chooser = () => {
   );
 };
 
-/** For the admin. Hiding it here is a courtesy; the server refuses everyone else. */
-const IconSetPage = () => {
-  const { user } = useSelector(selectAuth);
-  return (
-    <Screen title="Icons बदला" back="/account">
-      {user?.role === "admin" ? <Chooser /> : <p>हे पान फक्त admin साठी आहे. Admin खात्याने लॉगिन करा.</p>}
-    </Screen>
-  );
-};
+/** Admin only; the route guard hides it and the server refuses everyone else. */
+const IconSetPage = () => <Screen title="Icons बदला" back="/admin"><Chooser /></Screen>;
 
 export default IconSetPage;

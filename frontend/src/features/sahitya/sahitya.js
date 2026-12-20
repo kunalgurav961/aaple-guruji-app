@@ -11,9 +11,17 @@ const DEFAULT_ITEMS = [
 
 export const MAX_ITEMS = 150;
 export const newItem = (name, checked = false) => ({ id: newId(), name, qty: "", checked });
-export const emptyList = () => ({ puja: "", guruji: "", mobile: "", items: DEFAULT_ITEMS.map((n) => newItem(n)) });
+export const emptyList = () => ({ puja: "", date: "", guruji: "", mobile: "", items: DEFAULT_ITEMS.map((n) => newItem(n)) });
 
 export const loadDraft = () => readJson(DRAFT_KEY, null) ?? emptyList();
 export const saveDraft = (list) => writeJson(DRAFT_KEY, list);
+
+export const DEFAULT_CONTACT = { guruji: "आपले गुरुजी", mobile: "9112212165" };
+
+/** Whose name goes on the list. Never mixes a guruji's own name with our number, or the other way round. */
+export function contactOf({ guruji, mobile }) {
+  const own = { guruji: guruji.trim(), mobile: mobile.trim() };
+  return own.guruji || own.mobile ? own : DEFAULT_CONTACT;
+}
 
 export const chosenItems = (list) => list.items.filter((i) => i.checked && i.name.trim());

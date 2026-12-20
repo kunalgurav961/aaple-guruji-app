@@ -1,4 +1,4 @@
-import { AArrowDown, AArrowUp } from "lucide-react";
+import { AArrowDown, AArrowUp, ChevronDown } from "lucide-react";
 import AppIcon from "../../shared/ui/icons/AppIcon.jsx";
 import { SANKALP } from "./content.js";
 
@@ -12,7 +12,7 @@ export const SizeButtons = ({ size }) => (
   </div>
 );
 
-export const StepIcon = ({ name }) => <span className="plinth mx-auto size-24!"><AppIcon name={name} className="size-18" /></span>;
+const StepIcon = ({ name }) => <span className="plinth mx-auto size-24!"><AppIcon name={name} className="size-18" /></span>;
 
 /** Large diya. `lit` from 0 to 1 sets how bright it burns. */
 export const Diya = ({ lit = 1, className = "w-44" }) => (
@@ -36,7 +36,7 @@ export const Diya = ({ lit = 1, className = "w-44" }) => (
 
 /** One small lamp for each step; lamps up to the current step are burning. */
 export const LampRow = ({ count, current }) => (
-  <div className="flex items-end justify-between px-4 pb-3" role="progressbar" aria-valuemin={1} aria-valuemax={count} aria-valuenow={current} aria-label="पूजेची प्रगती">
+  <div className={`flex items-end px-4 pb-3 ${count > 6 ? "justify-between" : "justify-center gap-6"}`} role="progressbar" aria-valuemin={1} aria-valuemax={count} aria-valuenow={current} aria-label="पूजेची प्रगती">
     {Array.from({ length: count }, (_, i) => (
       <svg key={i} viewBox="0 0 24 30" className={i + 1 === current ? "w-7" : "w-5"} aria-hidden="true">
         {i < current && <path d="M12 2c5 7 6 10 6 13a6 6 0 0 1-12 0c0-3 1-6 6-13z" fill="var(--gold)" stroke={i + 1 === current ? "var(--accent)" : "none"} className="lamp-flame" />}
@@ -49,7 +49,38 @@ export const LampRow = ({ count, current }) => (
 export const Mantra = ({ text }) => <p className="mantra slab verse text-accent">{setVerse(text)}</p>;
 export const Verse = ({ text }) => <p className="verse px-2 text-center">{setVerse(text)}</p>;
 
-const Point = ({ item }) => (Array.isArray(item) ? <><b className="text-accent">{item[0]}:</b> {item[1]}</> : item);
+/** What is said aloud within a point, and the words that follow it. */
+const Said = ({ mantra, after }) => <>{mantra && <span lang="sa" className="verse my-1.5 block text-accent">{mantra}</span>}{after && <span className="block">{after}</span>}</>;
+
+const Point = ({ item }) => {
+  if (!Array.isArray(item)) return item;
+  const [label, text, mantra, after] = item;
+  return <><b className="text-accent">{label}:</b> {text}<Said mantra={mantra} after={after} /></>;
+};
+
+// नवरात्रातील रंग
+const COLOURS = { "पिवळा": "#f7c625", "हिरवा": "#2f9e57", "राखाडी": "#8d929c", "नारंगी": "#f2811d", "पांढरा": "#ffffff", "लाल": "#d8303a", "निळा": "#2f62d9", "गुलाबी": "#ec6fa8", "जांभळा": "#7a44b8" };
+
+/** A table as one card a row, so nothing needs sideways scrolling on a phone. */
+const Table = ({ head, rows, colour }) => (
+  <ul className="space-y-3">
+    {rows.map(([first, ...cells]) => (
+      <li key={first} className="slab rounded-2xl p-4">
+        <h3 className="title text-lg">{first}</h3>
+        <dl className="mt-1 space-y-1">
+          {cells.map((cell, i) => (
+            <div key={head[i + 1]} className="flex gap-3">
+              <dt className="w-[38%] shrink-0 text-ash">{head[i + 1]}</dt>
+              <dd className="reading flex min-w-0 items-center gap-2 font-semibold">
+                {i + 1 === colour && <span aria-hidden="true" className="size-5 shrink-0 rounded-full border border-edge" style={{ background: COLOURS[cell] }} />}{cell}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </li>
+    ))}
+  </ul>
+);
 
 const Sankalp = ({ who, onChange }) => (
   <div className="space-y-4">
@@ -68,7 +99,8 @@ const Block = ({ block, who, onWho }) => {
   if (block.sankalp) return <Sankalp who={who} onChange={onWho} />;
   if (block.mantra) return <Mantra text={block.mantra} />;
   if (block.note) return <div className="rounded-2xl bg-tint p-4"><b className="text-accent">{block.note}</b><p className="reading">{block.text}</p></div>;
-  if (block.p) return <div>{block.h && <h3 className="title text-lg">{block.h}</h3>}<p className="reading">{block.p}</p></div>;
+  if (block.p) return <p className="reading">{block.p}</p>;
+  if (block.table) return <Table {...block.table} />;
   if (block.list) return (
     <ul className="space-y-2.5">
       {block.list.map((item, i) => <li key={i} className="reading relative pl-5 before:absolute before:top-[0.65em] before:left-0 before:size-2 before:rounded-full before:bg-gold"><Point item={item} /></li>)}
@@ -86,10 +118,12 @@ const Block = ({ block, who, onWho }) => {
   );
   if (block.steps) return (
     <ol className="space-y-2.5">
-      {block.steps.map(([name, text], i) => (
+      {block.steps.map((step) => [step].flat()).map(([name, text, mantra, after], i) => (
         <li key={name} className="slab flex gap-3.5 rounded-2xl p-3.5">
           <span className="brass grid size-9 shrink-0 place-items-center rounded-full font-bold text-on-gold">{i + 1}</span>
-          <div><b className="title text-lg">{name}</b><p className="reading">{text}</p></div>
+          {text === undefined
+            ? <p className="reading self-center">{name}</p>
+            : <div className="min-w-0"><b className="title text-lg">{name}</b><div className="reading">{text}<Said mantra={mantra} after={after} /></div></div>}
         </li>
       ))}
     </ol>
@@ -101,4 +135,21 @@ const Block = ({ block, who, onWho }) => {
   );
 };
 
-export const Blocks = ({ blocks, who, onWho }) => <div className="space-y-4">{blocks.map((b, i) => <Block key={i} block={b} who={who} onWho={onWho} />)}</div>;
+export const Blocks = ({ blocks, who, onWho }) => <div className="space-y-4">{blocks.map((b, i) => (
+  <div key={i}>{b.h && <h3 className={`title text-lg ${b.p ? "" : "mt-6 mb-3"}`}>{b.h}</h3>}<Block block={b} who={who} onWho={onWho} /></div>
+))}</div>;
+
+/** A heading that opens to show its text. */
+export const Topic = ({ id, title, blocks, open, children }) => (
+  <details id={id} open={open || undefined} className="card">
+    <summary className="flex min-h-14 items-center gap-3 px-4 py-3 text-lg font-semibold"><span className="flex-1">{title}</span><ChevronDown className="turn shrink-0 text-accent" aria-hidden="true" /></summary>
+    <div className="border-t border-line p-4"><Blocks blocks={blocks} />{children}</div>
+  </details>
+);
+
+/** The bar that stays at the bottom while going through the steps. */
+export const StepBar = ({ children }) => (
+  <div className="slab sticky bottom-0 z-1 -mx-4 mt-6 -mb-[calc(2rem+env(safe-area-inset-bottom))] grid grid-cols-[auto_1fr] gap-3 rounded-t-3xl px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">{children}</div>
+);
+
+export const StepTitle = ({ icon, title }) => <div className="text-center"><StepIcon name={icon} /><h2 className="mt-3 title text-2xl leading-relaxed text-balance">{title}</h2></div>;

@@ -1,48 +1,22 @@
-import bcrypt from "bcryptjs";
 import { Schema, model } from "mongoose";
 
-const SALT_ROUNDS = 10;
-
-/** Mongoose schema for users. `password` and `refreshToken` are never selected by default. */
+/** People who signed in with Google. There are no passwords. */
 export const userSchema = new Schema(
   {
-    name: { type: String, required: true, trim: true, minlength: 2, maxlength: 50 },
-    email: {
-      type: String,
-      required: true,
-      unique: true,
-      lowercase: true,
-      trim: true,
-      index: true,
-    },
-    password: { type: String, required: true, select: false },
-    /** Given only by `npm run make-admin`, never from a request. */
-    role: { type: String, enum: ["user", "admin"], required: true, default: "user" },
-    /** SHA-256 hash of the current refresh token; null when logged out. */
-    refreshToken: { type: String, select: false, default: null },
+    googleId: { type: String, unique: true, sparse: true },
+    name: { type: String, required: true, trim: true, maxlength: 80 },
+    email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+    /** Null until the person finishes sign-up. "admin" is given only by `npm run make-admin`. */
+    role: { type: String, enum: ["guruji", "yajman", "admin", null], default: null },
+    mobile: { type: String, default: "" },
+    // Guruji only
+    city: { type: String, default: "" },
+    areas: { type: String, default: "" },
+    experience: { type: Number, default: null },
+    pujas: { type: [String], default: [] },
   },
-  {
-    timestamps: true,
-    methods: {
-      /**
-       * Compares a plaintext password with the stored hash.
-       * Requires the document to have been loaded with `+password`.
-       * @param candidate - Plaintext password to check.
-       * @returns True when the password matches.
-       */
-      async comparePassword(candidate: string): Promise<boolean> {
-        if (!this.password) return false;
-        return bcrypt.compare(candidate, this.password);
-      },
-    },
-  }
+  { timestamps: true }
 );
-
-/** Hashes the password whenever it is created or changed. */
-userSchema.pre("save", async function hashPassword() {
-  if (!this.isModified("password")) return;
-  this.password = await bcrypt.hash(this.password, SALT_ROUNDS);
-});
 
 /** User model. Imported only by the DAO layer (and type-only by types/user.ts). */
 export const UserModel = model("User", userSchema);

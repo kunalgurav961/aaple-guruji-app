@@ -1,31 +1,28 @@
 import { UserModel } from "../models/user.model.js";
-import type { RegisterInput, UserDocument } from "../types/user.js";
+import type { GoogleProfile, ProfileInput, Role, UserDocument } from "../types/user.js";
 
 // The DAO is the only layer that touches the User model. Functions return a
 // document or null and never throw AppError; database errors propagate to the
-// error middleware (e.g. duplicate key 11000 -> 409).
+// error middleware.
 
 /**
- * Creates a user. The password is hashed by the model's pre-save hook.
- * @param input - Validated registration data.
- * @returns The created user document.
- * @throws {MongoServerError} With code 11000 when the email already exists.
+ * Finds the account of a Google user, linking an older account with the same
+ * email, or creates one. Google has verified the email before this is called.
+ * @param profile - Verified Google profile.
+ * @returns The account.
  */
-export async function createUser(input: RegisterInput): Promise<UserDocument> {
-  return UserModel.create(input);
+export async function findOrCreateGoogleUser({ googleId, email, name }: GoogleProfile): Promise<UserDocument> {
+  const known = await UserModel.findOneAndUpdate({ googleId }, { email }, { returnDocument: "after" }).exec();
+  if (known) return known;
+  return UserModel.findOneAndUpdate(
+    { email },
+    { $set: { googleId }, $setOnInsert: { name } },
+    { upsert: true, returnDocument: "after", setDefaultsOnInsert: true }
+  ).exec();
 }
 
 /**
- * Finds a user by email, including the password hash (for login only).
- * @param email - Normalized email address.
- * @returns The user document or null.
- */
-export async function findUserByEmail(email: string): Promise<UserDocument | null> {
-  return UserModel.findOne({ email }).select("+password").exec();
-}
-
-/**
- * Finds a user by id without sensitive fields.
+ * Finds a user by id.
  * @param id - User id.
  * @returns The user document or null.
  */
@@ -34,48 +31,47 @@ export async function findUserById(id: string): Promise<UserDocument | null> {
 }
 
 /**
- * Finds a user by id, including the stored refresh-token hash.
+ * Saves the sign-up form or a later change to it.
  * @param id - User id.
- * @returns The user document or null.
- */
-export async function findUserByIdWithRefreshToken(id: string): Promise<UserDocument | null> {
-  return UserModel.findById(id).select("+refreshToken").exec();
-}
-
-/**
- * Replaces the stored refresh-token hash.
- * @param id - User id.
- * @param refreshTokenHash - SHA-256 hash of the new refresh token.
+ * @param input - Validated profile; `role` is left out when it must not change.
  * @returns The updated user document or null.
  */
-export async function updateRefreshToken(
+export async function updateProfile(
   id: string,
-  refreshTokenHash: string
+  input: Omit<ProfileInput, "role"> & { role?: ProfileInput["role"] }
 ): Promise<UserDocument | null> {
-  return UserModel.findByIdAndUpdate(
-    id,
-    { refreshToken: refreshTokenHash },
-    { returnDocument: "after" }
-  ).exec();
+  return UserModel.findByIdAndUpdate(id, { $set: input }, { returnDocument: "after", runValidators: true }).exec();
 }
 
 /**
- * Clears the stored refresh token, invalidating the current session.
- * @param id - User id.
- * @returns The updated user document or null.
+ * Lists people of one role, newest first.
+ * @param role - Role to list.
+ * @returns Matching users.
  */
-export async function clearRefreshToken(id: string): Promise<UserDocument | null> {
-  return UserModel.findByIdAndUpdate(id, { refreshToken: null }, { returnDocument: "after" }).exec();
+export async function findUsersByRole(role: Role): Promise<UserDocument[]> {
+  return UserModel.find({ role }).sort({ createdAt: -1 }).limit(1000).exec();
 }
 
 /**
- * Makes one account the admin and takes the role away from any other.
- * @param email - Normalized email address of an existing account.
+ * Makes one account the admin. Any other admin has to choose a role again.
+ * @param email - Email address of an existing account.
  * @returns False when there is no such account; then nothing changes.
  */
 export async function setOnlyAdmin(email: string): Promise<boolean> {
   const { matchedCount } = await UserModel.updateOne({ email }, { role: "admin" }).exec();
   if (matchedCount === 0) return false;
-  await UserModel.updateMany({ email: { $ne: email }, role: "admin" }, { role: "user" }).exec();
+  await UserModel.updateMany({ email: { $ne: email }, role: "admin" }, { role: null }).exec();
   return true;
+}
+
+/**
+ * Brings accounts from the time of passwords up to date: they keep their records
+ * and choose a role at the next login. Does nothing when there are none.
+ */
+export async function upgradeOldAccounts(): Promise<void> {
+  await UserModel.collection.updateMany({ role: "user" }, { $set: { role: null } });
+  await UserModel.collection.updateMany(
+    { $or: [{ password: { $exists: true } }, { refreshToken: { $exists: true } }] },
+    { $unset: { password: "", refreshToken: "" } }
+  );
 }

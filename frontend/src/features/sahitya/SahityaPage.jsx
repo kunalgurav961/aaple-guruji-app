@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { History, Plus, Send, Trash2 } from "lucide-react";
+import { History, Plus, Send } from "lucide-react";
 import { Link, useNavigate, useParams } from "react-router";
 import { toast } from "react-toastify";
 import { getRecord, newId, saveRecord } from "../../shared/data/localStore.js";
@@ -7,10 +7,10 @@ import Field from "../../shared/ui/components/Field.jsx";
 import Screen from "../../shared/ui/components/Screen.jsx";
 import NotFoundPage from "../../shared/ui/pages/NotFoundPage.jsx";
 import ShareList from "./ShareList.jsx";
-import { MAX_ITEMS, chosenItems, emptyList, loadDraft, newItem, saveDraft } from "./sahitya.js";
+import { DEFAULT_CONTACT, MAX_ITEMS, chosenItems, emptyList, loadDraft, newItem, saveDraft } from "./sahitya.js";
 
-const ItemRow = ({ item, onChange, onRemove }) => (
-  <li className="flex items-center gap-1.5 py-1 pr-1 pl-3">
+const ItemRow = ({ item, onChange }) => (
+  <li className="flex items-center gap-1.5 py-1 px-3">
     <input type="checkbox" checked={item.checked} aria-label={`${item.name} निवडा`}
       onChange={(e) => onChange({ checked: e.target.checked })} className="size-6 shrink-0" />
     <input value={item.name} maxLength={60} aria-label="साहित्याचे नाव" onChange={(e) => onChange({ name: e.target.value })}
@@ -18,9 +18,6 @@ const ItemRow = ({ item, onChange, onRemove }) => (
     <input value={item.qty} maxLength={20} placeholder="प्रमाण" aria-label={`${item.name} प्रमाण`}
       onChange={(e) => onChange({ qty: e.target.value, checked: item.checked || Boolean(e.target.value.trim()) })}
       className="min-h-11 w-20 rounded-lg border border-edge px-2 text-center placeholder:text-ash focus:border-accent focus:outline-none" />
-    <button type="button" onClick={onRemove} aria-label={`${item.name} काढा`} className="grid size-11 shrink-0 place-items-center text-ash">
-      <Trash2 size={18} />
-    </button>
   </li>
 );
 
@@ -75,12 +72,15 @@ const SahityaEditor = ({ id, initial }) => {
         <Field label="पूजेचे नाव">
           {(p) => <input {...p} maxLength={120} placeholder="उदा. श्री सत्यनारायण महापूजा" value={list.puja} onChange={(e) => update({ puja: e.target.value })} />}
         </Field>
+        <Field label="पूजेची तारीख (ऐच्छिक)">
+          {(p) => <input {...p} type="date" value={list.date ?? ""} onChange={(e) => update({ date: e.target.value })} />}
+        </Field>
         <div className="grid grid-cols-2 gap-3">
           <Field label="गुरुजींचे नाव">
-            {(p) => <input {...p} maxLength={80} autoComplete="name" value={list.guruji} onChange={(e) => update({ guruji: e.target.value })} />}
+            {(p) => <input {...p} maxLength={80} placeholder={DEFAULT_CONTACT.guruji} value={list.guruji} onChange={(e) => update({ guruji: e.target.value })} />}
           </Field>
           <Field label="संपर्क क्रमांक">
-            {(p) => <input {...p} type="tel" maxLength={15} autoComplete="tel" value={list.mobile} onChange={(e) => update({ mobile: e.target.value })} />}
+            {(p) => <input {...p} type="tel" maxLength={15} placeholder={DEFAULT_CONTACT.mobile} value={list.mobile} onChange={(e) => update({ mobile: e.target.value })} />}
           </Field>
         </div>
       </div>
@@ -92,8 +92,7 @@ const SahityaEditor = ({ id, initial }) => {
 
       <ul className="card divide-y divide-line">
         {list.items.map((item) => (
-          <ItemRow key={item.id} item={item} onChange={(c) => updateItem(item.id, c)}
-            onRemove={() => update({ items: list.items.filter((i) => i.id !== item.id) })} />
+          <ItemRow key={item.id} item={item} onChange={(c) => updateItem(item.id, c)} />
         ))}
       </ul>
 

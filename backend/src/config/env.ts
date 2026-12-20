@@ -15,6 +15,13 @@ export interface EnvConfig {
   readonly MONGO_URI: string;
   readonly ACCESS_TOKEN_SECRET: string;
   readonly REFRESH_TOKEN_SECRET: string;
+  /** Address people open the app at, without a slash at the end. Google sends them back here. */
+  readonly APP_URL: string;
+  /** Google login. While either is empty, nobody can log in. */
+  readonly GOOGLE_CLIENT_ID: string;
+  readonly GOOGLE_CLIENT_SECRET: string;
+  /** Folder for recordings uploaded by the admin. Never inside the git-tracked code. */
+  readonly UPLOADS_DIR: string;
   /** Web Push keys. Empty strings disable reminders. */
   readonly VAPID_PUBLIC_KEY: string;
   readonly VAPID_PRIVATE_KEY: string;
@@ -96,6 +103,10 @@ export const env: EnvConfig = Object.freeze({
   MONGO_URI: requireEnv("MONGO_URI"),
   ACCESS_TOKEN_SECRET,
   REFRESH_TOKEN_SECRET,
+  APP_URL: (process.env.APP_URL?.trim() || (NODE_ENV === "production" ? "https://aapleguruji.in" : "http://localhost:5173")).replace(/\/+$/, ""),
+  GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID?.trim() ?? "",
+  GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET?.trim() ?? "",
+  UPLOADS_DIR: process.env.UPLOADS_DIR?.trim() || "uploads",
   VAPID_PUBLIC_KEY: process.env.VAPID_PUBLIC_KEY?.trim() ?? "",
   VAPID_PRIVATE_KEY: process.env.VAPID_PRIVATE_KEY?.trim() ?? "",
   VAPID_SUBJECT: process.env.VAPID_SUBJECT?.trim() || "mailto:admin@example.com",

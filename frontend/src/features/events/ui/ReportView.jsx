@@ -26,10 +26,13 @@ const ReportView = ({ events }) => {
             {report.pending > 0 && <span className="gloss rounded-full bg-alert" style={{ flex: report.pending }} />}
           </div>
         )}
-        <div className="mt-3 grid grid-cols-2">
-          <p>मिळाली<br /><b className="text-xl text-leaf">{formatRupees(report.received)}</b></p>
-          <p>बाकी<br /><b className="text-xl text-alert">{formatRupees(report.pending)}</b></p>
-        </div>
+        <dl className="mt-3 grid grid-cols-2 gap-y-3 tabular-nums">
+          <div><dt>मिळाली</dt><dd className="text-xl font-bold text-leaf">{formatRupees(report.received)}</dd></div>
+          <div><dt>बाकी</dt><dd className="text-xl font-bold text-alert">{formatRupees(report.pending)}</dd></div>
+          <div><dt>सोबतच्यांना दिली</dt><dd className="text-xl font-bold">{formatRupees(report.given)}</dd></div>
+          <div><dt>हातात उरले</dt><dd className="text-xl font-bold text-accent">{formatRupees(report.inHand)}</dd></div>
+        </dl>
+        {report.inHand < 0 && <p className="mt-2 text-sm text-ash">दक्षिणा येण्याआधीच सोबतच्यांना पैसे दिले आहेत, म्हणून रक्कम उणे आहे.</p>}
       </section>
 
       {report.count === 0 && <p className="text-center text-ash">या वर्षी अजून नोंद नाही.</p>}
@@ -40,19 +43,23 @@ const ReportView = ({ events }) => {
             <caption className="px-4 pt-3 pb-1 text-left title text-lg">महिन्यानुसार</caption>
             <thead className="text-sm text-ash">
               <tr>
-                <th className="px-4 py-1.5 text-left font-semibold">महिना</th>
-                <th className="px-2 py-1.5 text-right font-semibold">कार्यक्रम</th>
-                <th className="px-2 py-1.5 text-right font-semibold">एकूण</th>
-                <th className="px-4 py-1.5 text-right font-semibold">बाकी</th>
+                <th className="py-1.5 pl-4 text-left font-semibold">महिना</th>
+                <th className="px-1.5 py-1.5 text-right font-semibold">मिळाली</th>
+                <th className="px-1.5 py-1.5 text-right font-semibold">दिली</th>
+                <th className="py-1.5 pr-4 text-right font-semibold">हातात</th>
               </tr>
             </thead>
             <tbody>
               {report.months.map((m) => (
                 <tr key={m.key} className="border-t border-line">
-                  <td className="px-4 py-2.5">{m.label.replace(/\s*\d{4}/, "")}</td>
-                  <td className="px-2 py-2.5 text-right">{m.count}</td>
-                  <td className="px-2 py-2.5 text-right font-semibold">{formatRupees(m.total)}</td>
-                  <td className={`px-4 py-2.5 text-right ${m.pending ? "font-semibold text-alert" : "text-ash"}`}>{formatRupees(m.pending)}</td>
+                  <td className="py-2.5 pl-4">
+                    {m.label.replace(/\s*\d{4}/, "")}
+                    <span className="block text-sm text-ash">{m.count} कार्यक्रम</span>
+                    {m.pending > 0 && <span className="block text-sm font-semibold text-alert">बाकी {formatRupees(m.pending)}</span>}
+                  </td>
+                  <td className="px-1.5 py-2.5 text-right">{formatRupees(m.received)}</td>
+                  <td className="px-1.5 py-2.5 text-right">{formatRupees(m.given)}</td>
+                  <td className="py-2.5 pr-4 text-right font-semibold">{formatRupees(m.inHand)}</td>
                 </tr>
               ))}
             </tbody>

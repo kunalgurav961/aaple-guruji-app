@@ -15,5 +15,14 @@ import flame from "../../../../icons/puja/big-3d/flame.webp?inline";
 import turn from "../../../../icons/actions/big-3d/turn.webp?inline";
 import heart from "../../../../icons/puja/big-3d/namaste.webp?inline";
 import leaf from "../../../../icons/flowers/big-3d/herb.webp?inline";
+import festival from "../../../../icons/flowers/big-3d/marigold.webp?inline";
+import kalash from "../../../../icons/puja/big-3d/coconut.webp?inline";
+import shiv from "../../../../icons/puja/big-3d/trident.webp?inline";
+import rakhi from "../../../../icons/events/big-3d/gift.webp?inline";
+import shankh from "../../../../icons/puja/big-3d/shell.webp?inline";
+import sun from "../../../../icons/astrology/big-3d/sun.webp?inline";
+import money from "../../../../icons/money-and-contact/big-3d/money-bag.webp?inline";
+import booking from "../../../../icons/puja/big-3d/temple.webp?inline";
+import muhurt from "../../../../icons/events/big-3d/calendar.webp?inline";
 
-export default { register, sahitya, milan, kundali, devpuja, aarti, info, drops, hand, modak, bell, snan, flower, flame, turn, heart, leaf };
+export default { register, sahitya, milan, kundali, devpuja, aarti, info, drops, hand, modak, bell, snan, flower, flame, turn, heart, leaf, festival, kalash, shiv, rakhi, shankh, sun, money, booking, muhurt };

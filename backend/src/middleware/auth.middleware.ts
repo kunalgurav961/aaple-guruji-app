@@ -1,5 +1,6 @@
 import type { RequestHandler } from "express";
 import { findUserById } from "../DAO/user.dao.js";
+import type { Role } from "../types/user.js";
 import { AppError } from "../utils/AppError.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { verifyAccessToken } from "../utils/jwt.js";
@@ -35,14 +36,15 @@ export const authenticate: RequestHandler = asyncHandler(async (req, _res, next)
 });
 
 /**
- * Allows only the admin. Use after `authenticate`, which loads the user fresh from the
- * database, so taking the role away works at once.
- * @param req - Express request with `req.user`.
- * @param _res - Express response (unused).
- * @param next - Called when the user is the admin.
- * @throws {AppError} 403 for everyone else.
+ * Allows only some roles; the admin always passes. Use after `authenticate`, which loads
+ * the user fresh from the database, so taking a role away works at once.
+ * @param roles - Roles allowed besides the admin.
+ * @returns Middleware that fails with 403 for everyone else.
  */
-export const requireAdmin: RequestHandler = (req, _res, next) => {
-  if (req.user?.role !== "admin") throw new AppError(403, "Admin only");
+export const allow = (...roles: Role[]): RequestHandler => (req, _res, next) => {
+  const role = req.user?.role;
+  if (role !== "admin" && !roles.includes(role as Role)) throw new AppError(403, "Not allowed for this account");
   next();
 };
+
+export const requireAdmin: RequestHandler = allow();

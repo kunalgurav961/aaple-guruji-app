@@ -1,8 +1,8 @@
 import { useMemo, useSyncExternalStore } from "react";
 
-// The guruji's own records live on the device first, because login is optional
-// and the app must work offline. Signed-in users also get them synced to the server.
-// Each account has its own space on the device; "guest" is used without login.
+// The guruji's own records live on the device first, because the app must work offline.
+// They are also synced to the server. Each account has its own space on the device;
+// "guest" holds what was written before anyone logged in.
 //
 // A record is { id, kind, data, updatedAt, deleted, dirty }. `dirty` means the
 // server doesn't have this version yet.

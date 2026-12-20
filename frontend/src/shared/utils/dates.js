@@ -26,4 +26,4 @@ export function daysUntil(date) {
   return Math.round((parseLocal(date) - today) / 86_400_000);
 }
 
-export const formatRupees = (n) => `₹${Number(n || 0).toLocaleString("en-IN")}`;
+export const formatRupees = (n) => `${n < 0 ? "-" : ""}₹${Math.abs(Number(n || 0)).toLocaleString("en-IN")}`;

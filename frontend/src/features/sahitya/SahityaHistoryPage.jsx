@@ -1,19 +1,22 @@
 import { useState } from "react";
-import { Send, Trash2 } from "lucide-react";
+import { Send } from "lucide-react";
 import { Link } from "react-router";
-import { removeRecord, useRecords } from "../../shared/data/localStore.js";
-import ConfirmDelete from "../../shared/ui/components/ConfirmDelete.jsx";
+import { useRecords } from "../../shared/data/localStore.js";
 import Lamp from "../../shared/ui/components/Lamp.jsx";
 import Screen from "../../shared/ui/components/Screen.jsx";
-import { formatDate } from "../../shared/utils/dates.js";
+import { daysUntil, formatDate } from "../../shared/utils/dates.js";
+import { eventStatus } from "../events/events.js";
+import DayTag from "../events/ui/DayTag.jsx";
 import ShareList from "./ShareList.jsx";
 import { chosenItems } from "./sahitya.js";
 
+const isPast = (list) => Boolean(list.date) && daysUntil(list.date) < 0;
+/** Lists of finished pujas go to the bottom; otherwise the latest first. */
+const order = (a, b) => isPast(a) - isPast(b) || b.updatedAt - a.updatedAt;
 const nameOf = (list) => list.puja || "नाव नसलेली यादी";
 
 const SahityaHistoryPage = () => {
-  const lists = useRecords("sahitya").sort((a, b) => b.updatedAt - a.updatedAt);
-  const [deleting, setDeleting] = useState(null);
+  const lists = useRecords("sahitya").sort(order);
   const [sharing, setSharing] = useState(null);
 
   return (
@@ -30,18 +33,14 @@ const SahityaHistoryPage = () => {
           <li key={list.id} className="card emerge flex items-center pr-2">
             <Link viewTransition to={`/sahitya/${list.id}`} className="min-w-0 flex-1 p-4">
               <b className="break-words">{nameOf(list)}</b>
-              <span className="block text-sm text-ash">{chosenItems(list).length} वस्तू, {formatDate(new Date(list.updatedAt))}</span>
+              <span className="block text-sm text-ash">{chosenItems(list).length} वस्तू, {formatDate(list.date || new Date(list.updatedAt))}</span>
+              {list.date && <span className="mt-2 flex"><DayTag {...eventStatus({ startDate: list.date })} /></span>}
             </Link>
             <button type="button" aria-label={`${nameOf(list)} WhatsApp वर पाठवा`} onClick={() => setSharing(list)} className="grid size-12 place-items-center text-leaf"><Send size={20} /></button>
-            <button type="button" aria-label={`${nameOf(list)} काढा`} onClick={() => setDeleting(list)} className="grid size-12 place-items-center text-alert"><Trash2 size={20} /></button>
           </li>
         ))}
       </ul>
       {sharing && <ShareList list={sharing} onClose={() => setSharing(null)} />}
-      {deleting && (
-        <ConfirmDelete name={nameOf(deleting)} onClose={() => setDeleting(null)}
-          onConfirm={() => { removeRecord(deleting.id); setDeleting(null); }} />
-      )}
     </Screen>
   );
 };

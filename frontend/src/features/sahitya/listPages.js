@@ -1,7 +1,7 @@
-import { chosenItems } from "./sahitya.js";
+import { chosenItems, contactOf } from "./sahitya.js";
 
 // Draws a साहित्य list as pictures in the night theme, whichever theme the app is showing.
-// The sheet carries only the guruji's own details: no app name or logo.
+// It carries the guruji's own details, or ours when they left both empty. Never the logo.
 const W = 1080;
 const MAX_H = 1528; // A4 proportion
 const MIN_H = 1080;
@@ -11,6 +11,9 @@ const GAP = 16;
 const BOTTOM = 112; // room for the page note and frame
 const LINE = 46;
 const QTY_ROW = 64;
+
+const SERVICES = "अभिषेक, गृहप्रवेश, वास्तुशांती, सत्यनारायण, नवग्रह जप व हवन तसेच सर्व प्रकारचे धार्मिक विधी व संस्कार विधिपूर्वक करून मिळतील.";
+const SERVICE_LINE = 45;
 
 const DISPLAY = '"Anek Devanagari Variable", "Mukta", sans-serif';
 const BODY = '"Mukta", sans-serif';
@@ -22,6 +25,7 @@ const FONT = {
   qty: `700 31px ${BODY}`,
   number: `700 28px ${BODY}`,
   small: `400 28px ${BODY}`,
+  services: `600 30px ${BODY}`,
   guruji: `600 40px ${DISPLAY}`,
 };
 const INK = "#f6f1e4";
@@ -51,6 +55,19 @@ function wrap(ctx, font, text, width) {
   }
   if (line) lines.push(line);
   return lines;
+}
+
+/** Same number of lines as wrap(), but of nearly equal length, so a centred block has no short last line. */
+function wrapEven(ctx, font, text, width) {
+  const count = wrap(ctx, font, text, width).length;
+  let low = width / 2;
+  let high = width;
+  while (high - low > 4) {
+    const mid = (low + high) / 2;
+    if (wrap(ctx, font, text, mid).length > count) low = mid;
+    else high = mid;
+  }
+  return wrap(ctx, font, text, high);
 }
 
 function write(ctx, text, x, y, font, color, align = "left") {
@@ -230,9 +247,12 @@ function layout(ctx, list) {
   }
 
   const puja = list.puja.trim() ? wrap(ctx, FONT.puja, list.puja, W - EDGE * 2 - 40) : [];
-  const guruji = list.guruji.trim() ? wrap(ctx, FONT.guruji, list.guruji, W - EDGE * 2 - 90) : [];
-  const mobile = list.mobile.trim();
-  const footH = guruji.length || mobile ? 48 + (guruji.length ? 40 + guruji.length * 54 : 0) + (mobile ? 50 : 0) + 24 : 0;
+  const contact = contactOf(list);
+  const guruji = contact.guruji ? wrap(ctx, FONT.guruji, contact.guruji, W - EDGE * 2 - 90) : [];
+  const { mobile } = contact;
+  const services = wrapEven(ctx, FONT.services, SERVICES, W - EDGE * 2 - 24);
+  const cardH = 48 + (guruji.length ? 40 + guruji.length * 54 : 0) + (mobile ? 50 : 0);
+  const footH = 24 + cardH + 58 + services.length * SERVICE_LINE;
 
   const headFirst = 318 + (puja.length ? puja.length * 78 + 28 : 10);
   const headNext = 172;
@@ -266,11 +286,11 @@ function layout(ctx, list) {
     last.y += row.h + GAP;
   }
   pages.forEach((p) => { p.h = Math.max(MIN_H, p.y + (p === last ? footH : 0) + BOTTOM); });
-  return { pages, colW, puja, guruji, mobile, footH, count: items.length };
+  return { pages, colW, puja, guruji, mobile, services, cardH, footH, count: items.length };
 }
 
 function drawPage(ctx, plan, index) {
-  const { pages, colW, puja, guruji, mobile, footH, count } = plan;
+  const { pages, colW, puja, guruji, mobile, services, cardH, footH, count } = plan;
   const page = pages[index];
   backdrop(ctx, page.h);
 
@@ -305,10 +325,14 @@ function drawPage(ctx, plan, index) {
   }
 
   const isLast = index === pages.length - 1;
-  if (isLast && footH) {
+  if (isLast) {
     let fy = page.h - BOTTOM - footH + 24;
-    const h = footH - 24;
-    slab(ctx, EDGE, fy, W - EDGE * 2, h, 26);
+    slab(ctx, EDGE, fy, W - EDGE * 2, cardH, 26);
+    // A gold line that fades at both ends, then what can be booked.
+    const ruleY = fy + cardH + 30;
+    ctx.fillStyle = ramp(ctx, W / 2 - 230, 0, W / 2 + 230, 0, [[0, "rgb(249 202 107 / 0)"], [0.5, ACCENT], [1, "rgb(249 202 107 / 0)"]]);
+    ctx.fillRect(W / 2 - 230, ruleY, 460, 2);
+    services.forEach((l, i) => write(ctx, l, W / 2, ruleY + 28 + SERVICE_LINE / 2 + i * SERVICE_LINE, FONT.services, INK, "center"));
     fy += 24;
     if (guruji.length) {
       write(ctx, "गुरुजी", W / 2, fy + 18, FONT.small, ASH, "center");

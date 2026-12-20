@@ -15,5 +15,10 @@ import flame from "../../../../icons/puja/gold-line/flame.svg?inline";
 import turn from "../../../../icons/actions/gold-line/rotate-cw.svg?inline";
 import heart from "../../../../icons/puja/gold-line/hand-heart.svg?inline";
 import leaf from "../../../../icons/flowers/gold-line/leaf.svg?inline";
+import festival from "../../../../icons/flowers/gold-line/garland.svg?inline";
+import shiv from "../../../../icons/puja/gold-line/temple.svg?inline";
+import shankh from "../../../../icons/puja/gold-line/shankh.svg?inline";
+import booking from "../../../../icons/puja/gold-line/temple.svg?inline";
+import muhurt from "../../../../icons/events/gold-line/calendar-days.svg?inline";
 
-export default { register, sahitya, milan, kundali, devpuja, aarti, info, drops, hand, modak, bell, snan, flower, flame, turn, heart, leaf };
+export default { register, sahitya, milan, kundali, devpuja, aarti, info, drops, hand, modak, bell, snan, flower, flame, turn, heart, leaf, festival, shiv, shankh, kalash: snan, rakhi: milan, sun: kundali, money: sahitya, booking, muhurt };

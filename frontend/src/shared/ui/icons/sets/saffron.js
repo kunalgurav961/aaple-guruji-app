@@ -14,5 +14,13 @@ import flame from "../../../../icons/puja/saffron/flame.svg?inline";
 import turn from "../../../../icons/actions/saffron/rotate-cw.svg?inline";
 import heart from "../../../../icons/puja/saffron/hand-heart.svg?inline";
 import leaf from "../../../../icons/flowers/saffron/leaf.svg?inline";
+import festival from "../../../../icons/flowers/saffron/marigold.svg?inline";
+import shiv from "../../../../icons/puja/saffron/landmark.svg?inline";
+import rakhi from "../../../../icons/puja/saffron/rakhi.svg?inline";
+import shankh from "../../../../icons/puja/saffron/shankh.svg?inline";
+import sun from "../../../../icons/astrology/saffron/sun.svg?inline";
+import money from "../../../../icons/money-and-contact/saffron/hand-coins.svg?inline";
+import booking from "../../../../icons/puja/saffron/landmark.svg?inline";
+import muhurt from "../../../../icons/events/saffron/calendar-days.svg?inline";
 
-export default { register, sahitya, milan, kundali, devpuja, aarti, info, drops, hand, modak, bell, snan: sahitya, flower, flame, turn, heart, leaf };
+export default { register, sahitya, milan, kundali, devpuja, aarti, info, drops, hand, modak, bell, snan: sahitya, flower, flame, turn, heart, leaf, festival, shiv, rakhi, shankh, sun, money, kalash: sahitya, booking, muhurt };

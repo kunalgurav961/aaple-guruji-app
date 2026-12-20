@@ -1,4 +1,4 @@
-import { Bell, BellOff, Clock, IndianRupee, Pencil, Trash2, User } from "lucide-react";
+import { Bell, BellOff, Clock, IndianRupee, Pencil, Trash2, User, Users } from "lucide-react";
 import { Link } from "react-router";
 import {
   formatDate, formatDateTime, formatDayNumber, formatRupees, formatTime, formatWeekday,
@@ -6,6 +6,7 @@ import {
 import { eventStatus, reminderTime } from "../events.js";
 import { updateReminder } from "../eventActions.js";
 import { useReminderStatus } from "../reminderStatus.js";
+import DayTag from "./DayTag.jsx";
 
 const STATUS_STYLE = {
   today: "brass text-on-gold",
@@ -36,7 +37,6 @@ const EventCard = ({ event, onDelete }) => {
       <div className="min-w-0 flex-1 py-3 pr-2 pl-4">
         <div className="flex items-start">
           <div className="min-w-0 flex-1 pt-1">
-            <p className="text-sm text-ash">{status.label}</p>
             <h3 className="break-words font-display text-xl leading-normal font-semibold">{event.title}</h3>
           </div>
           <Link viewTransition to={`/register/${event.id}`} aria-label={`${event.title} बदला`} className="grid size-11 shrink-0 place-items-center rounded-full text-accent active:bg-raised"><Pencil size={19} /></Link>
@@ -47,8 +47,8 @@ const EventCard = ({ event, onDelete }) => {
           <Row Icon={Clock} label="वेळ">{formatTime(event.time)}{isLong && `, ${formatDate(event.endDate)} पर्यंत`}</Row>
           <Row Icon={IndianRupee} label="दक्षिणा">
             <b className="tabular-nums">{formatRupees(event.dakshina)}</b>
-            {event.pending && <span className="ml-2 rounded-full bg-alert px-2.5 py-0.5 text-sm font-semibold text-on-alert">बाकी</span>}
           </Row>
+          {event.helpersPaid > 0 && <Row Icon={Users} label="सोबतच्या गुरुजींना">सोबतच्यांना दिले <b className="tabular-nums">{formatRupees(event.helpersPaid)}</b></Row>}
           {remindAt > new Date() && (
             <Row Icon={isSet ? Bell : BellOff} label="रिमाइंडर">
               {isSet ? formatDateTime(remindAt) : (
@@ -61,6 +61,10 @@ const EventCard = ({ event, onDelete }) => {
             </Row>
           )}
         </dl>
+        <p className="mt-2.5 flex flex-wrap gap-2 pr-2">
+          <DayTag {...status} />
+          {event.pending && <span className="tag bg-alert text-on-alert">थकित</span>}
+        </p>
         {event.notes && <p className="mt-2 mr-2 whitespace-pre-wrap break-words border-t border-line pt-2 text-ash">{event.notes}</p>}
       </div>
     </article>

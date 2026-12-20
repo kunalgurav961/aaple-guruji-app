@@ -23,7 +23,7 @@ export function eventStatus({ startDate, endDate }) {
   const start = daysUntil(startDate);
   if (daysUntil(endDate || startDate) < 0) return { type: "past", label: "पूर्ण" };
   if (start <= 0) return { type: "today", label: "आजचा कार्यक्रम" };
-  return { type: "future", label: start === 1 ? "उद्या" : `${start} दिवसांनी` };
+  return { type: "future", label: `${start} दिवस बाकी` };
 }
 
 const byStart = (a, b) => `${a.startDate}${a.time}`.localeCompare(`${b.startDate}${b.time}`);
@@ -42,7 +42,10 @@ export function nextEvent(events) {
 function sums(events) {
   const total = events.reduce((n, e) => n + (e.dakshina || 0), 0);
   const pending = events.reduce((n, e) => n + (e.pending ? e.dakshina || 0 : 0), 0);
-  return { count: events.length, total, pending, received: total - pending };
+  const given = events.reduce((n, e) => n + (e.helpersPaid || 0), 0);
+  const received = total - pending;
+  // Below zero when the helpers were paid before the dakshina came in.
+  return { count: events.length, total, pending, received, given, inHand: received - given };
 }
 
 /** Months with their entries: this month and later first, then past months, latest first. */
