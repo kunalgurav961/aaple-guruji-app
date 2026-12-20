@@ -45,6 +45,12 @@ On a new machine copy `.env.example` to `.env` in both folders, and fill in the 
 - Feedback is stored in the `feedbacks` collection.
 - iPhone notifications work only after Add to Home Screen.
 
+### Updating the server
+
+1. Push the branch, then on the server: `cd /var/www/aaple-guruji-app && bash deploy/update.sh <branch>`
+2. Google keys, once, from your own computer: `bash deploy/send-google-keys.sh`
+3. Only when `deploy/nginx.conf` has changed: copy it to `/etc/nginx/sites-available/aaple-guruji-app` with sudo, then `sudo nginx -t && sudo systemctl reload nginx`.
+
 ## Admin
 
 - The admin's home screen has an Admin card: pujas, muhurts, aarti audio, registered people and icons.
